@@ -1,0 +1,7 @@
+bin/
+.vscode/
+test/
+raw_data/
+garbage/
+*.dSYM
+.DS_Store
