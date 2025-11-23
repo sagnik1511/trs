@@ -2,6 +2,7 @@
 #define ITCH_MSG_HPP
 
 #include "msgBase.hpp"
+#include "parser.hpp"
 
 inline const std::array<size_t, 256> itchMsgLen = []() {
     std::array<size_t, 256> arr{};  // all zeros
@@ -37,11 +38,14 @@ class ItchMsg : public Msg {
    public:
     ItchMsg(std::string msg) : Msg(msg) { msgType = msg[0]; }
     ItchMsg(std::string_view msg) : Msg(msg) { msgType = msg[0]; }
+    ItchMsg(const Msg& msg) : Msg(msg) { msgType = msg.msg()[0]; }
 
     bool isValid() { return itchMsgLen[msgType] > 0; }
 
     virtual void load() {};
     virtual void show() {};
+
+    char getMsgType() const { return msgType; }
 };
 
 class ItchSystemEventMsg : public ItchMsg {
@@ -54,12 +58,9 @@ class ItchSystemEventMsg : public ItchMsg {
     using ItchMsg::ItchMsg;
     void load() override {
         const char* data = this->msg();
-        // std::memcpy(this, this->msg(), sizeof(ItchSystemEventMsg));
-        std::memcpy(&trackingNumber, data + 3, 2);
-        std::memcpy(&ts, data + 5, 6);
+        trackingNumber = parseBigEndian(data + 3, 2);
+        ts = parseBigEndian(data + 5, 6);
         std::memcpy(&eventType, data + 11, 1);
-        trackingNumber = ntohs(trackingNumber);
-        ts = ntohll(ts);
     }
 
     void show() override {

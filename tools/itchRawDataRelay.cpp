@@ -33,6 +33,7 @@ int main(int argc, char* argv[]) {
         int bytesLeft = 0;
         int pos = 0;
         std::map<char, int> msgCount;
+        int totalMsgCount = 0;
 
         while ((bytesRead = gzread(file, buffer + residualSz, BUFF_SIZE - residualSz)) > 0) {
             bytesLeft = bytesRead + residualSz;
@@ -47,17 +48,19 @@ int main(int argc, char* argv[]) {
                 if ((pos + msgLen) > bytesLeft) break;
                 if (msgLen > 1) {
                     std::string_view rawMsg(buffer + pos, msgLen);
-                    ItchMsg msg(rawMsg);
-                    if (msgType == 'S') {
-                        //....
-                        // std::string_view msg(buffer + pos, msgLen);
-                        // ItchSystemEventMsg itchMsg(msg);
-                        // itchMsg.load();
-                        // itchMsg.show();
+                    Msg msg(rawMsg);
+
+                    if (msg.msg()[0] == 'S') {
+                        std::cout << "System Message at " << totalMsgCount << "th msg" << "\n";
                         pub.publish(msg);
                     }
+                    totalMsgCount++;
+                    if (totalMsgCount % 10000000 == 0) {
+                        std::cout << "Total Messages Sent: " << totalMsgCount << "\n";
+                    }
+                    msgCount[msgType]++;
                 }
-                msgCount[msgType]++;
+
                 pos += msgLen;
             }
             residualSz = bytesLeft - pos;
@@ -66,6 +69,9 @@ int main(int argc, char* argv[]) {
         }
 
         gzclose(file);
+
+        std::cout << "Total Bytes Read: " << totalBytesRead << "\n";
+        std::cout << "Total Messages Sent: " << totalMsgCount << "\n";
 
         for (auto it : msgCount) {
             std::cout << it.first << "  : " << it.second << "\n";

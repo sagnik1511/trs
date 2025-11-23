@@ -25,9 +25,10 @@ class UDPPublisher : public Publisher {
 
         if (sent < 0) {
             perror("sendto");
-        } else {
-            std::cout << "Sent " << sent << " bytes\n";
         }
+        // else {
+        //     std::cout << "Sent " << sent << " bytes\n";
+        // }
     }
 
     ~UDPPublisher() { close(sockfd); }

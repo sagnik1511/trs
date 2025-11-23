@@ -2,7 +2,7 @@
 #include <csignal>
 #include <iostream>
 
-#include "../msg/msgBase.hpp"
+#include "../msg/itch.hpp"
 #include "../pubsub/udp/subscriber.hpp"
 
 // Global flag for signal handling
@@ -14,11 +14,19 @@ void handleSigint(int) {
     std::cout << "\nStopping subscriber..." << std::endl;
 }
 
+void itch_message_parsing(const Msg& msg) {
+    if (msg.msg()[0] == 'S') {
+        ItchSystemEventMsg sysmsg(msg);
+        sysmsg.load();
+        sysmsg.show();
+    }
+}
+
 int main() {
     std::signal(SIGINT, handleSigint);
     UDPSubscriber sub("127.0.0.1", 9999);
 
-    sub.subscribe(parseMsg);
+    sub.subscribe(itch_message_parsing);
 
     std::cout << "Listening on 127.0.0.1:9999 (Press Ctrl+C to exit)\n";
 
